@@ -6,7 +6,8 @@ import cv2
 import numpy as np
 from flask import Flask, Response, jsonify, render_template, request
 import mediapipe as mp
-
+#http://127.0.0.1:5000/video_feed show the landmarks (478)
+mp_drawing = mp.solutions.drawing_utils
 print("=" * 50)
 print("MediaPipe module:", mp)
 print("MediaPipe file:", getattr(mp, "__file__", "None"))
@@ -162,6 +163,24 @@ def process_frame(frame):
 
     last_face_time = now
     lms = res.multi_face_landmarks[0]
+    ###
+    mp_drawing = mp.solutions.drawing_utils
+    #mp_drawing_styles = mp.solutions.drawing_styles
+
+    mp_drawing.draw_landmarks(
+        frame,
+        lms,
+        mp.solutions.face_mesh.FACEMESH_TESSELATION,
+        landmark_drawing_spec=mp_drawing.DrawingSpec(
+            color=(0, 255, 0),
+            thickness=1,
+            circle_radius=1
+        ),
+        connection_drawing_spec=mp_drawing.DrawingSpec(
+            color=(100, 100, 100),
+            thickness=1
+        )
+    )
     h, w = frame.shape[:2]
     lm = {i: (lms.landmark[i].x * w, lms.landmark[i].y * h) for i in range(len(lms.landmark))}
 
